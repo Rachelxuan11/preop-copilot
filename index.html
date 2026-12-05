@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PreOp Co-pilot — demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--ink:#1F2430;--mut:#5B6472;--line:#E3E6EB;--bg:#F6F7F9;--ai:#6B4FD8;--aif:#EEE9FC;--hu:#D9482B;--huf:#FDEDE8;--gr:#1E8E5A;--grf:#E7F6EE;--am:#A8650A;--amf:#FDF3DC;--bl:#2F6FC0;--blf:#E8F1FB}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.4}
+button{font:inherit;cursor:pointer}
+a{color:var(--bl)}
+.top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:10px 22px;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.brand span{color:var(--ai)}
+.nav button{background:none;border:0;padding:7px 12px;border-radius:8px;color:var(--mut);font-weight:600}
+.nav button.on{background:var(--bg);color:var(--ink)}
+.sp{flex:1}
+.role{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.role button{border:0;background:#fff;padding:7px 14px;font-weight:700;color:var(--mut)}
+.role button.on{background:var(--ink);color:#fff}
+.ghost{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:6px 11px;color:var(--mut);font-weight:600}
+.wrap{max-width:1480px;margin:0 auto;padding:20px 22px 60px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.sub{color:var(--mut);margin-bottom:16px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left}
+.tile.on{border-color:var(--ink)}
+.tile b{display:block;font-size:26px;line-height:1.1}
+.tile span{color:var(--mut);font-size:13px;font-weight:600}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.rowlink{cursor:pointer}
+tr.rowlink:hover td{background:#FAFBFC}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.rH{background:var(--huf);color:var(--hu);border:1.5px solid var(--hu)}
+.rM{background:var(--amf);color:var(--am);border:1.5px solid var(--am)}
+.rL{background:var(--grf);color:var(--gr);border:1.5px solid var(--gr)}
+.st{background:var(--bg);color:var(--mut);border:1.5px solid var(--line)}
+.st.doc{background:var(--huf);color:var(--hu);border-color:var(--hu)}
+.st.nur{background:var(--blf);color:var(--bl);border-color:var(--bl)}
+.st.call{background:var(--aif);color:var(--ai);border-color:var(--ai)}
+.st.go{background:var(--grf);color:var(--gr);border-color:var(--gr)}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12.5px;margin:0 4px 4px 0}
+.chip.hl{background:var(--amf);border-color:#E7C98A}
+.mut{color:var(--mut)}
+.sm{font-size:12.5px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:14px;align-items:start}
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-weight:700;color:var(--mut)}
+.steps button.on{border-color:var(--ink);color:var(--ink)}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+.steps small{display:block;font-weight:500;font-size:12px}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:5px 10px;margin-bottom:6px}
+.kv div:nth-child(odd){color:var(--mut);font-size:13px}
+.crit{display:flex;gap:8px;padding:3px 0;font-size:13.5px}
+.crit i{font-style:normal;width:18px;flex:none;text-align:center;font-weight:800}
+.crit.y i{color:var(--hu)} .crit.n{color:#9AA1AD}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600;display:flex;align-items:center;gap:12px}
+.b-doc{background:var(--huf);color:#8E2A14} .b-nur{background:var(--blf);color:#1D4E8C} .b-ok{background:var(--grf);color:#14613D} .b-ai{background:var(--aif);color:#40299A}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;margin-left:auto}
+.seg button{border:0;background:#fff;padding:5px 11px;font-size:13px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--ai);color:#fff}
+.std{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.std:last-child{border:0}
+.add{border:1.5px solid var(--ai);background:#FBFAFF;border-radius:11px;padding:12px 14px;margin-bottom:10px}
+.add.approved,.add.edited{border-color:var(--gr);background:#F8FCFA}
+.add.rejected{border-color:var(--line);background:var(--bg);opacity:.75}
+.add.custom{border-color:var(--hu);background:#FFFAF8}
+.add .q{font-weight:700;font-size:15px;margin-bottom:6px}
+.add.rejected .q{text-decoration:line-through}
+.add .why{font-size:13.5px;color:#3A404D;margin-bottom:6px}
+.add .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11.5px;font-weight:800;color:#fff}
+.t-ai{background:var(--ai)} .t-doc{background:var(--hu)} .t-nur{background:var(--bl)} .t-gr{background:var(--gr)} .t-mut{background:#9AA1AD}
+.acts{display:flex;gap:6px;margin-top:9px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-weight:700;color:var(--ink)}
+.btn.ok{border-color:var(--gr);color:var(--gr)} .btn.no{border-color:var(--hu);color:var(--hu)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff;padding:9px 16px}
+.btn.gr{background:var(--gr);border-color:var(--gr);color:#fff;padding:9px 16px}
+.btn.red{background:var(--hu);border-color:var(--hu);color:#fff;padding:9px 16px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+textarea,input[type=text],select{font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.foot{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.line{display:flex;gap:10px;margin-bottom:9px}
+.line .who{flex:none;width:58px;font-size:12px;font-weight:800;padding-top:8px;text-align:right}
+.line .bub{background:var(--bg);border-radius:12px;padding:8px 12px;max-width:560px}
+.line.N .who{color:var(--bl)} .line.N .bub{background:var(--blf)}
+.line.P .who{color:var(--mut)}
+.line.iss .bub{outline:2px solid var(--hu);background:var(--huf)}
+.line.flg .bub{outline:2px solid var(--am);background:var(--amf)}
+.sheet .it{display:flex;gap:9px;padding:7px 8px;border-radius:8px;font-size:14px}
+.sheet .it.now{background:var(--amf)}
+.sheet .it i{font-style:normal;width:18px;flex:none;text-align:center;font-weight:800;color:#C3C8D0}
+.sheet .it.done i{color:var(--gr)}
+.verdict{border-radius:14px;padding:18px 20px;margin-bottom:14px;border:2px solid}
+.verdict.go{border-color:var(--gr);background:var(--grf)} .verdict.no{border-color:var(--hu);background:var(--huf)}
+.verdict .big{font-size:30px;font-weight:800;letter-spacing:-.01em}
+.verdict.go .big{color:var(--gr)} .verdict.no .big{color:var(--hu)}
+.quote{border-left:3px solid var(--line);padding:2px 0 2px 10px;color:#3A404D;font-size:13.5px;margin-top:3px}
+.empty{color:var(--mut);padding:26px;text-align:center}
+.note{font-size:12px;color:#9AA1AD;margin-top:26px;text-align:center}
+.base{background:var(--bg);border:1.5px dashed #C3C8D0;border-radius:11px;padding:12px 14px;margin-top:10px}
+.base li{margin-bottom:4px}
+.ehr{display:grid;grid-template-columns:236px 1fr;gap:14px;align-items:start}
+.story{background:#21405F;color:#fff;border-radius:12px;padding:16px;position:sticky;top:66px}
+.story .ava{width:60px;height:60px;border-radius:50%;background:#fff;color:#21405F;font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.story .nm{font-size:18px;font-weight:800}
+.story .sm{color:#C9D6E4}
+.story .sb{margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:13.5px}
+.story .sb b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9FB6CE;margin-bottom:3px}
+.story .al{background:#FFF3C4;color:#5A4300;border-radius:8px;padding:8px 10px;border:0}
+.story .al b{color:#8A6A00}
+.atabs{display:flex;gap:3px;border-bottom:3px solid #21405F;margin-bottom:14px}
+.atabs button{border:0;background:#E1E6ED;color:var(--mut);font-weight:700;padding:9px 18px;border-radius:9px 9px 0 0}
+.atabs button.on{background:#21405F;color:#fff}
+.nav .ptab{background:#EEF2F7;color:var(--ink);margin-left:4px}
+.nav .ptab.on{background:#21405F;color:#fff}
+.ptab .x{margin-left:9px;opacity:.6;font-weight:800}
+.sec{margin-bottom:14px}
+.sech{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#21405F;background:#EEF2F7;border-radius:6px;padding:5px 10px;margin-bottom:6px}
+.sec .add{margin:8px 0 8px 26px}
+.flow{position:relative;height:450px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%}
+.fn{position:absolute;transform:translate(-50%,-50%);border:2px solid;border-radius:11px;padding:7px 8px;text-align:center;font-weight:800;font-size:13.5px;line-height:1.2;background:#fff;min-height:58px;display:flex;flex-direction:column;justify-content:center}
+.fn small{display:block;font-weight:500;font-size:11.5px;color:#454B59;margin-top:2px}
+.fn.ai{border-color:var(--ai);background:var(--aif)} .fn.doc{border-color:var(--hu);background:var(--huf)} .fn.nur{border-color:var(--bl);background:var(--blf)}
+.fn.da{border-color:#AEB5C0;background:var(--bg)} .fn.go{border-color:var(--gr);background:var(--grf)} .fn.no{border-color:var(--hu);background:#fff}
+.fn.dash{border-style:dashed;background:#fff}
+.prec{border:1.5px solid #E7C98A;background:var(--amf);border-radius:9px;padding:9px 11px;margin:8px 0;font-size:13.5px}
+.fn.clk{cursor:pointer} .fn.clk:hover{box-shadow:0 0 0 4px var(--aif)} .fn.clk:after{content:"ⓘ how it works";position:absolute;left:0;right:0;bottom:-19px;font-size:11px;font-weight:700;color:var(--ai)}
+.ov{position:fixed;inset:0;background:rgba(31,36,48,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
+.modal{background:#fff;border-radius:14px;max-width:1080px;width:100%;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h1{margin:0 0 2px} .modal h3{margin:16px 0 6px;font-size:14.5px}
+.cols3{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px} .cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:13px;min-width:0}
+.box>b:first-child{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:5px}
+.box pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace}
+.pb{display:grid;grid-template-columns:1fr 70px 44px;gap:8px;align-items:center;font-size:12.5px;padding:2px 0}
+.pb .trk2{height:8px;background:#E3E6EB;border-radius:5px;overflow:hidden} .pb .trk2 i{display:block;height:100%;background:var(--ai)}
+.pb b{text-align:right;font-variant-numeric:tabular-nums} .pb.bad span{color:var(--hu);font-weight:700}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} .road .box.now{border-color:var(--ai);background:var(--aif)}
+.real{border-left:4px solid var(--gr);background:var(--grf);padding:8px 12px;border-radius:6px;font-size:13px;margin-top:12px} .real.later{border-color:var(--am);background:var(--amf)}
+details.tr{margin-top:10px;border-top:1px solid var(--line);padding-top:8px} details.tr summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--ai)}
+.dot{position:absolute;width:30px;height:30px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:left .65s ease,top .65s ease,background .4s;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:0;z-index:2}
+.dot:hover{transform:scale(1.25);z-index:3}
+.dot.H{background:var(--hu)} .dot.M{background:#D08A1C} .dot.L{background:var(--gr)} .dot.U{background:#9AA1AD}
+.sw{display:inline-flex;align-items:center;gap:10px;border:0;background:none;font-weight:800;font-size:15px;padding:0;color:var(--ink)}
+.sw i{width:50px;height:28px;border-radius:14px;background:#C3C8D0;position:relative;transition:background .2s;flex:none}
+.sw i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on i{background:var(--ai)} .sw.on i:after{left:25px}
+.cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cmp .tile b{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.cmp .tile div{font-weight:700;font-size:15px;line-height:1.3}
+.cmp.ours .tile{border-color:var(--ai);background:#FBFAFF} .cmp.plain .tile{border-color:#C3C8D0;background:var(--bg)}
+.hud{position:absolute;left:16px;top:14px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;z-index:1;min-width:270px}
+.hud small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.hud b#simClock{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hud span{font-size:13px;color:#454B59;line-height:1.35;display:block;margin-top:2px}
+.dot.act{box-shadow:0 0 0 4px rgba(47,111,192,.45)}
+.dot.hit{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--gr)}
+.dot.miss{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--hu)}
+.clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{font-size:18px;margin:0 2px}
+.bar{display:grid;grid-template-columns:270px 1fr 150px;gap:12px;align-items:center;margin-bottom:9px;font-size:14px}
+.bar .trk{height:22px;background:var(--bg);border-radius:6px;position:relative;overflow:hidden}
+.bar .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.bar b{font-variant-numeric:tabular-nums}
+.ghost.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;white-space:pre-line}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="data.js"></script>
+<script src="laya_results.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const P = id => PATIENTS.find(p => p.id === id);
+const RCRI = { surg: "High-risk surgery (chest, abdomen, major vascular)", ihd: "Ischemic heart disease", hf: "Heart failure", cvd: "Stroke or TIA", insulin: "Diabetes treated with insulin", creat: "Creatinine above 2.0 mg/dL" };
+const RISK = { H: "High", M: "Medium", L: "Low" };
+const STATUS = { doctor_review: ["Doctor review", "doc"], nurse_review: ["Nurse review", "nur"], ready_to_call: ["Ready to call", "call"], called: ["Awaiting sign-off", "call"], go: ["Go · signed off", "go"], no_go: ["No-go · with doctor", "doc"] };
+const WHO = { doctor: "Doctor", nurse: "Nurse" };
+
+// ---------- AI drafts (deterministic and precomputed: no model call at demo time) ----------
+function aiRisk(p) {
+  const n = Object.keys(RCRI).filter(k => p.rcri[k]).length;
+  const lv = p.flags.map(f => RULES[f].level);
+  const cls = n >= 2 || lv.includes("H") ? "H" : n === 1 || lv.includes("M") ? "M" : "L";
+  const why = [...Object.keys(RCRI).filter(k => p.rcri[k]).map(k => RCRI[k].split(" (")[0]), ...p.flags.filter(f => RULES[f].level !== "L").map(f => RULES[f].short)];
+  return { n, cls, why };
+}
+function freshCase(p) {
+  const pre = ["ready_to_call", "go"].includes(p.status);
+  return { t: { doctor: 0, nurse: 0, done: {} }, status: p.status, risk: null, note: "", view: "ours", edit: null, shown: p.status === "go" ? 999 : 0, playing: false, sign: p.status === "go" ? { final: "go", how: "confirmed", by: "nurse" } : null,
+    addenda: p.flags.map(f => ({ id: f, ai: RULES[f].text(p), text: RULES[f].text(p), status: pre ? "approved" : "pending", by: pre ? "nurse" : null })) };
+}
+let S;
+function reset() { S = { role: "nurse", filter: "mine", open: [], flow: { ours: true }, cases: Object.fromEntries(PATIENTS.map(p => [p.id, freshCase(p)])), log: [] }; }
+function save() { try { localStorage.setItem("preop-demo", JSON.stringify(S)); } catch (e) {} }
+function load() { try { const s = JSON.parse(localStorage.getItem("preop-demo")); if (s && s.cases && PATIENTS.every(p => s.cases[p.id])) { S = s; S.open = S.open || []; S.flow = S.flow || { ours: true }; Object.values(S.cases).forEach(c => c.t = c.t || { doctor: 0, nurse: 0, done: {} }); return; } } catch (e) {} reset(); }
+const risk = id => S.cases[id].risk?.to || aiRisk(P(id)).cls;
+function log(code, id, what, ai, human, improves, role) { S.log.unshift({ t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), code, role: role || S.role, pid: id, what, ai, human, improves }); }
+
+// ---------- review stopwatch: runs while the person whose turn it is has that patient's chart open (any tab) ----------
+let tick = null;
+const fmt = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+function flushTick() { if (tick && S.cases[tick.id]) S.cases[tick.id].t[tick.role] += (Date.now() - tick.start) / 1000; tick = null; }
+setInterval(() => { const el = $("#clock"); if (el && tick) el.textContent = fmt(S.cases[tick.id].t[tick.role] + (Date.now() - tick.start) / 1000); }, 250);
+const median = a => { const b = [...a].sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+
+// ---------- scripted call + go / no-go check ----------
+function script(p) {
+  const a = (id, n, def) => { const o = p.answers[id]; return [{ s: "N", t: n, item: id }, { s: "P", t: o ? o.t : def, item: id, issue: o?.issue }]; };
+  const meds = p.meds.length ? `I have you taking ${p.meds.map(m => m.name).join(", ")}. Is that still right? Anything else, including supplements?` : "I have no regular medications listed for you. Is that right?";
+  let L = [...a("s1", `Hello ${p.title}, this is the pre-op nurse from the surgery center. I'm calling about your ${p.surgery.toLowerCase()} on ${p.date}. Can you confirm your date of birth?`, `${p.dob}. Yes, ${p.date} at ${p.time}.`),
+    ...a("s2", meds, "That's right, nothing else.")];
+  p.flags.forEach(f => L.push(...a(f, RULES[f].ask(p), RULES[f].ans(p))));
+  const std = { s3: ["Any allergies to medicines or latex?", p.allergies === "None known" ? "No." : `Just ${p.allergies.toLowerCase()}.`], s4: ["Any fever, cough, cold or infection in the past two weeks?", "No, I've been fine."],
+    s6: ["Do you smoke or drink alcohol?", /smokes/i.test(p.social) ? "I smoke, yes. I rarely drink." : "No."], s7: ["Have you or a family member ever had a problem with anesthesia?", "No."],
+    s5: ["Please follow the fasting instructions on your sheet. Are they clear?", "Yes, clear."], s9: ["Have you had the tests that were ordered?", "Yes, last week."],
+    s8: ["Who is taking you home, and will someone stay with you that night?", "A family member will drive me and stay over."], s10: ["Please leave jewelry at home and bring your ID and medication list.", "OK."] };
+  Object.keys(std).filter(k => !(p.skip || []).includes(k)).forEach(k => L.push(...a(k, ...std[k])));
+  const bad = L.some(l => l.issue);
+  L.push({ s: "N", t: bad ? "Thank you. I need to check one thing with the doctor, and I will call you back today." : `Thank you, you're all set. See you on ${p.date}.` }, { s: "P", t: "OK, thank you." });
+  return L;
+}
+const secOf = a => a.custom ? "other" : RULES[a.id].sec;
+function sheetItems(id) { const c = S.cases[id], out = [];
+  SECTIONS.forEach(sec => { STANDARD.filter(x => x.sec === sec.id && !x.chart).forEach(x => out.push({ id: x.id, text: x.text, kind: "std", sec: sec.id }));
+    c.addenda.filter(a => a.status !== "rejected" && secOf(a) === sec.id).forEach(a => out.push({ id: a.id, text: a.text, kind: a.custom ? "custom" : "ai", sec: sec.id })); });
+  return out; }
+function gng(id) {
+  const p = P(id), L = script(p), items = sheetItems(id).map(it => { const ls = L.filter(l => l.item === it.id); const iss = ls.find(l => l.issue); return { ...it, covered: ls.length > 0, quote: (iss || ls.find(l => l.s === "P"))?.t, issue: iss?.issue }; });
+  const issues = L.filter(l => l.issue).map(l => ({ ...l.issue, quote: l.t }));
+  const verdict = issues.some(i => i.level === "block") ? "no_go" : "go";
+  const missed = items.filter(i => !i.covered);
+  const note = `Pre-op call ${TODAY}. ${items.length - missed.length} of ${items.length} checklist items covered.\n` + (issues.length ? "Issues: " + issues.map(i => i.note).join(" ") + "\n" : "No issues raised.\n") + (missed.length ? "Not covered: " + missed.map(m => m.text).join("; ") + ".\n" : "") + `AI draft decision: ${verdict === "go" ? "GO" : "NO-GO"} for surgery on ${p.date}.`;
+  return { items, issues, verdict, missed, note, L };
+}
+
+// ---------- routing ----------
+function route() { const h = location.hash.replace(/^#\/?/, "").split("/"); return { page: h[0] || "list", id: h[1], step: h[2] || "review" }; }
+const go = h => { location.hash = h; };
+addEventListener("hashchange", render);
+
+// ---------- views ----------
+const riskPill = (id, big) => `<span class="pill r${risk(id)}">${RISK[risk(id)]}${big ? " risk" : ""}</span>`;
+const stPill = id => { const [t, c] = STATUS[S.cases[id].status]; return `<span class="pill st ${c}">${t}</span>`; };
+const mine = id => { const s = S.cases[id].status; return S.role === "doctor" ? ["doctor_review", "no_go"].includes(s) : ["nurse_review", "ready_to_call", "called"].includes(s); };
+
+function viewList() {
+  const cnt = k => PATIENTS.filter(p => k.includes(S.cases[p.id].status)).length;
+  const tiles = [["doctor", "Doctor queue", ["doctor_review", "no_go"]], ["nurse", "Nurse queue", ["nurse_review"]], ["callq", "Call queue", ["ready_to_call"]], ["sign", "Awaiting sign-off", ["called"]], ["done", "Go, signed off", ["go"]]];
+  const f = S.filter, sel = tiles.find(t => t[0] === f);
+  const order = { H: 0, M: 1, L: 2 };
+  const rows = PATIENTS.filter(p => f === "all" ? true : f === "mine" ? mine(p.id) : sel[2].includes(S.cases[p.id].status)).sort((a, b) => order[risk(a.id)] - order[risk(b.id)]);
+  return `<h1>Pre-op worklist</h1><div class="sub">${TODAY} · surgeries on Dec 8 and 9 · ${PATIENTS.length} patients · viewing as <b>${WHO[S.role]}</b></div>
+  <div class="tiles">${tiles.map(t => `<button class="tile ${f === t[0] ? "on" : ""}" data-a="filter" data-v="${t[0]}"><b>${cnt(t[2])}</b><span>${t[1]}</span></button>`).join("")}</div>
+  <div class="panel"><div style="display:flex;gap:8px;margin-bottom:8px">
+    <button class="btn ${f === "mine" ? "pri" : ""}" style="padding:6px 12px" data-a="filter" data-v="mine">My queue (${PATIENTS.filter(p => mine(p.id)).length})</button>
+    <button class="btn ${f === "all" ? "pri" : ""}" style="padding:6px 12px" data-a="filter" data-v="all">All patients</button></div>
+  ${rows.length ? `<table><tr><th>Patient</th><th>Surgery</th><th>Risk (AI draft)</th><th>Why</th><th>Risk-tailored additions</th><th>Status</th></tr>
+  ${rows.map(p => { const c = S.cases[p.id], r = aiRisk(p), pend = c.addenda.filter(a => a.status === "pending").length;
+    return `<tr class="rowlink" data-a="open" data-id="${p.id}"><td style="white-space:nowrap"><b>${p.name}</b><div class="mut sm">${p.age} ${p.sex} · ${p.mrn}</div></td>
+    <td style="min-width:210px">${p.surgery}<div class="mut sm">${p.date}, ${p.time} · ${p.surgeon}</div></td>
+    <td>${riskPill(p.id)}${precFor(p).length ? ' <span class="chip hl" style="margin:0" title="A similar case was corrected by a person">↑ similar case corrected</span>' : ""}${c.risk ? `<div class="mut sm">changed by ${c.risk.by} (AI: ${RISK[r.cls]})</div>` : ""}</td>
+    <td>${r.why.map(w => `<span class="chip">${w}</span>`).join("") || '<span class="mut sm">No risk factors found</span>'}</td>
+    <td>${c.addenda.length ? `${c.addenda.length} item${c.addenda.length > 1 ? "s" : ""}${pend ? ` <span class="mut sm">· ${pend} to review</span>` : ""}` : '<span class="mut sm">Standard checklist only</span>'}</td>
+    <td>${stPill(p.id)}</td></tr>`; }).join("")}</table>` : `<div class="empty">Nothing in this queue.</div>`}</div>`;
+}
+
+const TABS = [["summary", "Summary"], ["meds", "Medications"], ["results", "Results"], ["notes", "Notes"], ["review", "Pre-Op"]];
+function viewCase(id, step) {
+  const p = P(id), c = S.cases[id], r = aiRisk(p), callOk = ["ready_to_call", "called", "go", "no_go"].includes(c.status) || c.shown > 0, gngOk = ["called", "go", "no_go"].includes(c.status);
+  if (step === "call" && !callOk || step === "gng" && !gngOk) step = "review";
+  const pre = ["review", "call", "gng"].includes(step);
+  const body = step === "review" ? stepReview(p, c, r) : step === "call" ? stepCall(p, c) : step === "gng" ? stepGng(p, c) : tabBody(p, c, step);
+  return `<div class="ehr"><aside class="story">
+    <div class="ava">${p.name.split(" ").map(x => x[0]).join("")}</div><div class="nm">${p.name}</div>
+    <div class="sm">${p.age} y.o. ${p.sex === "M" ? "Male" : "Female"}</div><div class="sm">DOB: ${p.dob}</div><div class="sm">MRN: ${p.mrn}</div>
+    <div class="sb al"><b>Allergies</b>${p.allergies}</div>
+    <div class="sb"><b>Scheduled surgery</b>${p.surgery}<br>${p.date}, ${p.time}<br>${p.surgeon}</div>
+    <div class="sb"><b>Pre-op status</b>${riskPill(id, 1)}<div style="margin-top:6px">${stPill(id)}</div></div>
+    <div class="sb"><b>Problem list</b>${p.problems.map(x => `<div>• ${x}</div>`).join("") || "None recorded"}</div>
+    <div class="sb"><b>ASA class</b>${p.asa}</div><div class="sb"><b>Social</b>${p.social}</div></aside>
+  <div><div class="atabs">${TABS.map(t => `<button class="${t[0] === step || (t[0] === "review" && pre) ? "on" : ""}" data-a="step" data-v="${t[0]}">${t[1]}${t[0] === "review" ? ' <span class="tag t-ai" style="margin-left:4px">AI</span>' : ""}</button>`).join("")}</div>
+    ${pre ? `<div class="steps">
+    <button class="${step === "review" ? "on" : ""}" data-a="step" data-v="review">1 · Checklist review<small>risk + pre-op checklist, before the call</small></button>
+    <button class="${step === "call" ? "on" : ""}" data-a="step" data-v="call" ${callOk ? "" : "disabled"}>2 · Pre-op call<small>nurse calls the patient</small></button>
+    <button class="${step === "gng" ? "on" : ""}" data-a="step" data-v="gng" ${gngOk ? "" : "disabled"}>3 · Go / no-go<small>after the call</small></button></div>` : ""}${body}</div></div>`;
+}
+
+function tabBody(p, c, tab) {
+  if (tab === "meds") return `<div class="panel"><h2>Medications</h2>${p.meds.length ? `<table><tr><th>Medication</th><th>Dose</th><th></th></tr>${p.meds.map(m => `<tr><td><b>${m.name}</b></td><td>${m.dose}</td><td>${m.tag ? '<span class="chip hl">used in the pre-op checklist</span>' : ""}</td></tr>`).join("")}</table>` : '<div class="empty">No regular medications on file.</div>'}</div>`;
+  if (tab === "results") return `<div class="panel"><h2>Results</h2>${p.labs.length ? `<table><tr><th>Test</th><th>Value</th><th></th></tr>${p.labs.map(l => `<tr><td><b>${l.k}</b></td><td>${l.v}</td><td>${l.hi ? '<span class="chip hl">above range</span>' : ""}</td></tr>`).join("")}</table>` : '<div class="empty">No results on file.</div>'}</div>`;
+  if (tab === "notes") { const g = c.sign ? gng(p.id) : null;
+    return `<div class="panel"><h2>Notes</h2>${c.note ? `<div class="nt"><div class="sm mut" style="margin-bottom:4px"><span class="tag t-doc">Doctor</span> Pre-op note to the nurse · ${TODAY}</div>${esc(c.note)}</div>` : ""}
+      ${g ? `<div class="nt"><div class="sm mut" style="margin-bottom:4px"><span class="tag t-nur">Nurse</span> Pre-op call note · ${TODAY} · drafted by AI, signed by the nurse</div>${esc(g.note)}\nSigned: nurse, ${c.sign.final === "go" ? "GO" : "NO-GO"}.</div>` : ""}
+      ${!c.note && !g ? '<div class="empty">No pre-op notes yet. The call note appears here after the nurse signs off.</div>' : ""}</div>`; }
+  return `<div class="panel"><h2>Summary</h2><div class="kv" style="grid-template-columns:130px 1fr">
+    <div>Scheduled surgery</div><div><b>${p.surgery}</b> · ${p.date}, ${p.time} · ${p.surgeon}</div>
+    <div>Problems</div><div>${p.problems.map(x => `<span class="chip">${x}</span>`).join("") || "None recorded"}</div>
+    <div>Medications</div><div>${p.meds.map(m => `<span class="chip">${m.name} <span class="mut">${m.dose}</span></span>`).join("") || "None"}</div>
+    <div>Allergies</div><div>${p.allergies}</div><div>Social</div><div>${p.social}</div>
+    <div>Pre-op</div><div>${riskPill(p.id, 1)} ${stPill(p.id)} <button class="btn" style="margin-left:8px" data-a="step" data-v="review">Open Pre-Op →</button></div></div></div>`;
+}
+
+function riskPanel(p, c, r, canEdit) {
+  const opts = S.role === "doctor" ? ["H", "M", "L"] : ["H", "M", "L"].filter(x => "LMH".indexOf(x) >= "LMH".indexOf(risk(p.id)));
+  return `<div class="panel"><h2>Risk class <span class="tag t-ai" style="vertical-align:2px">AI draft</span></h2>
+    <div style="margin-bottom:8px">${riskPill(p.id, 1)} ${c.risk ? `<span class="mut sm">changed by ${c.risk.by}${c.risk.prec ? ", following " + P(c.risk.prec).name : ""}; AI draft was ${RISK[r.cls]}</span>` : ""}</div>${precBox(p)}
+    <div class="sm" style="font-weight:700;margin-bottom:2px">Revised Cardiac Risk Index: ${r.n} of 6</div>
+    ${Object.keys(RCRI).map(k => `<div class="crit ${p.rcri[k] ? "y" : "n"}"><i>${p.rcri[k] ? "●" : "○"}</i><span>${RCRI[k]}</span></div>`).join("")}
+    <div class="sm" style="font-weight:700;margin:8px 0 2px">Other flags from the chart</div>
+    ${p.flags.filter(f => RULES[f].level !== "L").map(f => `<span class="chip hl">${RULES[f].short}</span>`).join("") || '<span class="mut sm">None</span>'}
+    <div class="mut sm" style="margin-top:8px">Rule (draft): High if index is 2 or more, or a High flag. Medium if index is 1, or a Medium flag. Otherwise Low.</div>
+    <details class="tr"><summary>Show AI trace (Laya model)</summary>${layaTrace(p)}</details>
+    <div class="mut sm" style="margin-top:4px">Second opinion: <a href="https://riskcalculator.facs.org/RiskCalculator/" target="_blank" rel="noopener">open the ACS NSQIP calculator</a> (external site).</div>
+    ${canEdit ? `<div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span class="sm" style="font-weight:700;white-space:nowrap">Change risk:</span><select data-c="risk">${opts.map(o => `<option value="${o}" ${o === risk(p.id) ? "selected" : ""}>${RISK[o]}</option>`).join("")}</select></div>
+    <div class="mut sm" style="margin-top:4px">${S.role === "nurse" ? "A nurse can raise the risk but not lower it. Raising to High sends the case to the doctor." : "A doctor can raise or lower the risk."}</div>` : ""}</div>`;
+}
+
+function addCard(p, a, canEdit, cid) {
+  const R = RULES[a.id], c = S.cases[cid], editing = c.edit === a.id;
+  const stat = a.status === "pending" ? '<span class="tag t-mut">to review</span>' : `<span class="tag ${a.status === "rejected" ? "t-mut" : "t-gr"}">${a.status}${a.by ? " by " + a.by : ""}</span>`;
+  if (a.custom) return `<div class="add custom"><div class="q">${esc(a.text)}</div><div class="meta"><span class="tag ${a.by === "doctor" ? "t-doc" : "t-nur"}">added by ${a.by}</span>${canEdit ? `<button class="btn no" style="padding:2px 9px;margin-left:auto" data-a="del" data-k="${a.id}">Remove</button>` : ""}</div></div>`;
+  return `<div class="add ${a.status}">${editing ? `<textarea id="ed">${esc(a.text)}</textarea>` : `<div class="q">${esc(a.text)}</div>`}
+    ${a.status === "edited" ? `<div class="mut sm" style="margin-bottom:6px">AI draft was: ${esc(a.ai)}</div>` : ""}
+    <div class="why"><b>Why:</b> ${R.why(p)}</div>
+    <div class="meta"><span class="tag t-ai">AI</span>${stat}<span class="mut">From the chart:</span>${R.ev(p).filter(Boolean).map(e => `<span class="chip" style="margin:0">${e}</span>`).join("")}
+      <span class="mut">Source:</span>${SRC[R.src].url ? `<a href="${SRC[R.src].url}" target="_blank" rel="noopener">${SRC[R.src].label}</a>` : `<span class="mut">${SRC[R.src].label}</span>`}</div>
+    ${canEdit ? (editing ? `<div class="acts"><button class="btn ok" data-a="saveEdit" data-k="${a.id}">Save change</button><button class="btn" data-a="cancelEdit">Cancel</button></div>`
+      : `<div class="acts"><button class="btn ok" data-a="add" data-k="${a.id}" data-v="approved">Approve</button><button class="btn" data-a="edit" data-k="${a.id}">Edit</button><button class="btn no" data-a="add" data-k="${a.id}" data-v="rejected">Reject</button></div>`) : ""}</div>`;
+}
+
+function stepReview(p, c, r) {
+  const turn = c.status === "doctor_review" ? "doctor" : c.status === "nurse_review" ? "nurse" : null, canEdit = turn === S.role, pend = c.addenda.filter(a => a.status === "pending").length;
+  const ban = !turn ? `<div class="banner b-ok">Checklist approved.${["doctor", "nurse"].some(k => c.t[k] >= 1) ? ` Review time: ${["doctor", "nurse"].filter(k => c.t[k] >= 1).map(k => k + " " + fmt(c.t[k])).join(", ")}.` : ""}<button class="btn" data-a="step" data-v="call">Go to the call →</button></div>`
+    : canEdit ? `<div class="banner ${turn === "doctor" ? "b-doc" : "b-nur"}">${turn === "doctor" ? "High-risk case: your review is needed before the nurse can call." : "Review the AI draft, then approve the checklist for the call."}<span class="sp"></span><span class="clock">⏱ <b id="clock">${fmt(c.t[S.role])}</b> review time <span style="font-weight:500">· by hand today: about ${Math.round(SIMT.hand)} min</span></span></div>`
+    : `<div class="banner ${turn === "doctor" ? "b-doc" : "b-nur"}">Waiting for ${turn} review. You are viewing as ${S.role}.<button class="btn" data-a="role" data-v="${turn}">Switch to ${turn}</button></div>`;
+  const ours = c.view === "ours", aiAll = c.addenda.filter(a => !a.custom);
+  const secs = SECTIONS.map(sec => {
+    const std = STANDARD.filter(x => x.sec === sec.id), ads = c.addenda.filter(a => secOf(a) === sec.id), nAi = ads.filter(a => !a.custom).length, addBox = sec.id === "other" && canEdit && ours;
+    if (!std.length && !(ours && ads.length) && !addBox) return "";
+    return `<div class="sec"><div class="sech">${sec.name}${ours && nAi ? ` <span class="tag t-ai" style="margin-left:6px;text-transform:none;letter-spacing:0">${nAi} added for this patient</span>` : ""}</div>
+      ${std.map(x => `<div class="std"><span class="mut" style="width:18px;flex:none;text-align:center">${x.chart ? "✓" : "☐"}</span><span>${x.text}${x.chart ? ` <span class="chip" style="margin:0 0 0 6px">${x.chart} · from the chart</span>` : ""}</span></div>`).join("")}
+      ${ours ? ads.map(a => addCard(p, a, canEdit, p.id)).join("") : ""}
+      ${addBox ? `<div style="display:flex;gap:8px;margin-top:6px"><input type="text" id="newItem" placeholder="Add your own item for this patient…"><button class="btn" data-a="addCustom" style="white-space:nowrap">Add item</button></div>` : ""}</div>`; }).join("");
+  return `${ban}<div class="grid" style="grid-template-columns:1fr 330px"><div class="panel">
+    <div style="display:flex;align-items:center;margin-bottom:4px"><h2 style="margin:0">Pre-procedure checklist</h2>
+      <div class="seg"><button class="${ours ? "on" : ""}" data-a="view" data-v="ours">Risk-tailored (ours)</button><button class="${ours ? "" : "on"}" data-a="view" data-v="base">Standard only (baseline)</button></div></div>
+    <div class="mut sm" style="margin-bottom:12px">The standard nursing pre-op checklist, the same for every patient. ${ours ? `AI added ${aiAll.length} item${aiAll.length === 1 ? "" : "s"} for this patient, each with its reason.` : "This is what a generic script covers."}</div>
+    ${c.note || (canEdit && S.role === "doctor") ? `<div style="margin-bottom:12px"><div class="sm" style="font-weight:700;margin-bottom:4px"><span class="tag t-doc">Doctor</span> Note to the nurse</div>${canEdit && S.role === "doctor" ? `<textarea data-c="note" placeholder="e.g. If he has not stopped the apixaban, do not reschedule yourself; call me.">${esc(c.note)}</textarea>` : `<div class="add custom" style="margin:0">${esc(c.note)}</div>`}</div>` : ""}
+    ${secs}
+    ${ours ? "" : `<div class="base"><b>The standard checklist stops here.</b> ${aiAll.length ? `For this patient it would not ask:<ul style="margin:6px 0 0;padding-left:20px">${aiAll.map(a => `<li>${esc(a.ai)}</li>`).join("")}</ul>` : "For this patient the two are the same."}</div>`}
+    ${canEdit ? `<div class="foot">${pend ? `<button class="btn" data-a="approveAll">Approve remaining (${pend})</button>` : ""}
+      ${S.role === "doctor" ? `<button class="btn pri" data-a="sendNurse" ${pend ? "disabled" : ""}>Send to nurse →</button>` : `<button class="btn pri" data-a="approveSheet" ${pend ? "disabled" : ""}>Approve checklist → call queue</button><button class="btn no" data-a="escalate">Escalate to doctor</button>`}
+      ${pend ? `<span class="mut sm">${pend} AI item${pend > 1 ? "s" : ""} still to review</span>` : ""}</div>` : ""}</div>
+  ${riskPanel(p, c, r, canEdit)}</div>`;
+}
+
+function stepCall(p, c) {
+  const L = script(p), n = Math.min(c.shown, L.length), done = n >= L.length, cur = n && !done ? L[n - 1].item : null, said = new Set(L.slice(0, n).map(l => l.item));
+  const items = sheetItems(p.id);
+  return `<div class="grid" style="grid-template-columns:400px 1fr"><div class="panel sheet"><h2>Approved pre-op checklist</h2>
+    ${c.note ? `<div class="add custom"><span class="tag t-doc">Doctor's note</span><div style="margin-top:5px">${esc(c.note)}</div></div>` : ""}
+    ${items.map((it, i) => `${!i || items[i - 1].sec !== it.sec ? `<div class="sech" style="margin-top:8px">${SECTIONS.find(x => x.id === it.sec).name}</div>` : ""}<div class="it ${said.has(it.id) ? "done" : ""} ${cur === it.id ? "now" : ""}"><i>${said.has(it.id) ? "✓" : "○"}</i><span>${esc(it.text)} ${it.kind === "ai" ? '<span class="tag t-ai">added</span>' : it.kind === "custom" ? '<span class="tag t-doc">added by staff</span>' : ""}</span></div>`).join("")}
+    <div class="mut sm" style="margin-top:8px">✓ = heard in the call so far</div></div>
+  <div class="panel"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><h2 style="margin:0">Call with ${p.title}</h2><span class="tag t-nur">human nurse on the line</span><span class="sp"></span>
+    ${done ? "" : `<button class="btn pri" data-a="play">${c.playing ? "Pause" : n ? "Resume call" : "Start call"}</button><button class="btn" data-a="skip">Skip to end</button>`}</div>
+    ${n ? L.slice(0, n).map(l => `<div class="line ${l.s} ${l.issue ? (l.issue.level === "block" ? "iss" : "flg") : ""}"><div class="who">${l.s === "N" ? "NURSE" : "PATIENT"}</div><div class="bub">${esc(l.t)}</div></div>`).join("") : `<div class="empty">The nurse makes this call herself. AI is not on the line.<br>For the demo the conversation is a scripted, synthetic transcript.</div>`}
+    ${done ? `<div class="foot"><span class="mut">Call ended.</span>${c.status === "ready_to_call" ? `<button class="btn pri" data-a="endCall">Run the go / no-go check →</button>` : `<button class="btn" data-a="step" data-v="gng">See the go / no-go check →</button>`}</div>` : ""}</div></div>`;
+}
+
+function stepGng(p, c) {
+  const g = gng(p.id), signed = c.sign, vText = v => v === "go" ? "GO" : "NO-GO";
+  const act = signed ? `<div class="banner ${signed.final === "go" ? "b-ok" : "b-doc"}">${signed.how === "escalated" ? "Escalated to the doctor before sign-off." : `Signed off by ${signed.by}: ${vText(signed.final)}${signed.how === "overridden" ? ` (AI draft was ${vText(g.verdict)}; reason: ${esc(signed.reason)})` : " (agrees with the AI draft)"}.`}
+      ${signed.final === "go" ? " Note written to the EHR. Surgery stays on the calendar." : " Note written to the EHR. Case sent to the doctor queue; the calendar slot is flagged so it can be backfilled if the surgery moves."}</div>`
+    : S.role !== "nurse" ? `<div class="banner b-nur">Waiting for the nurse to sign off.<button class="btn" data-a="role" data-v="nurse">Switch to nurse</button></div>`
+    : `<div class="panel"><h2>Nurse sign-off</h2><div class="foot" style="margin-top:0"><button class="btn ${g.verdict === "go" ? "gr" : "red"}" data-a="sign" data-v="confirmed">Confirm ${vText(g.verdict)}</button>
+        <button class="btn" data-a="sign" data-v="overridden">Override to ${vText(g.verdict === "go" ? "no_go" : "go")}</button><button class="btn no" data-a="sign" data-v="escalated">Escalate to doctor</button>
+        <input type="text" id="reason" placeholder="Reason (needed for an override)" style="flex:1;min-width:220px"></div></div>`;
+  return `<div class="grid" style="grid-template-columns:1fr 1fr"><div>
+    <div class="verdict ${g.verdict === "go" ? "go" : "no"}"><div><span class="tag t-ai">AI draft</span> <span class="mut sm">can the surgery go ahead on ${p.date}?</span></div><div class="big">${vText(g.verdict)}</div>
+      ${g.issues.length ? g.issues.map(i => `<div style="margin-top:8px"><b>${i.level === "block" ? "Blocking" : "Flag"}:</b> ${i.note}<div class="quote">Patient: "${esc(i.quote)}"</div></div>`).join("") : `<div style="margin-top:6px">No issues raised in the call.</div>`}
+      ${g.missed.length ? `<div style="margin-top:8px"><b>Not covered in the call:</b> ${g.missed.map(m => esc(m.text)).join("; ")}</div>` : ""}</div>
+    ${act}
+    <div class="panel"><h2>Note for the EHR <span class="tag t-ai" style="vertical-align:2px">AI draft</span></h2><textarea style="min-height:120px" ${signed ? "readonly" : ""}>${esc(g.note)}${signed ? `\nSigned: ${signed.by}, ${vText(signed.final)}.` : ""}</textarea></div></div>
+  <div class="panel"><h2>Checklist against the transcript</h2>
+    ${g.items.map(it => `<div class="std" style="display:block"><div style="display:flex;gap:8px"><b style="width:18px;flex:none;color:${it.issue ? (it.issue.level === "block" ? "var(--hu)" : "var(--am)") : it.covered ? "var(--gr)" : "#9AA1AD"}">${it.issue ? "!" : it.covered ? "✓" : "○"}</b><span>${esc(it.text)} ${it.kind !== "std" ? `<span class="tag ${it.kind === "ai" ? "t-ai" : "t-doc"}">added</span>` : ""}</span></div>
+      ${it.covered ? `<div class="quote" style="margin-left:26px">"${esc(it.quote)}"</div>` : `<div class="mut sm" style="margin-left:26px">Not asked in the call</div>`}</div>`).join("")}</div></div>`;
+}
+
+function viewLog() {
+  const ai = Object.values(S.cases).flatMap(c => c.addenda.filter(a => !a.custom)), done = ai.filter(a => a.status !== "pending"), n = k => ai.filter(a => a.status === k).length;
+  return `<h1>Feedback log</h1><div class="sub">Every time a doctor or nurse changes an AI draft, the pair "AI draft vs human final" is stored here. This is the data that improves the three AI steps.</div>
+  <div class="tiles" style="grid-template-columns:repeat(4,1fr)"><div class="tile"><b>${done.length} / ${ai.length}</b><span>AI checklist items reviewed</span></div><div class="tile"><b>${n("approved")}</b><span>approved as written</span></div><div class="tile"><b>${n("edited")}</b><span>edited</span></div><div class="tile"><b>${n("rejected")}</b><span>rejected</span></div></div>
+  <div class="panel">${S.log.length ? `<table><tr><th>Time</th><th>Who</th><th>Patient</th><th>What happened</th><th>AI draft</th><th>Human final</th><th>Improves</th></tr>
+    ${S.log.map(l => `<tr><td class="mut">${l.t}</td><td><span class="tag ${l.role === "doctor" ? "t-doc" : "t-nur"}">${l.role}</span></td><td>${P(l.pid).name}</td><td><b>${l.code}</b> ${esc(l.what)}</td><td class="sm">${esc(l.ai)}</td><td class="sm">${esc(l.human)}</td><td><span class="tag t-ai">${l.improves}</span></td></tr>`).join("")}</table>`
+    : `<div class="empty">No feedback yet. Review a case and it will show up here.</div>`}</div>
+  <div class="panel"><h2>Feedback memory for the risk classifier</h2><div class="sub" style="margin-bottom:8px">Every time a doctor or nurse raises a risk class, that case becomes a precedent. When a new chart looks similar, the classifier shows the precedent and suggests the same class; a person accepts or declines. No retraining is needed, so a correction helps the very next patient.</div>
+    ${precedents().length ? `<table><tr><th>Corrected case</th><th>AI draft → human</th><th>By</th><th>Chart features stored</th><th>Similar patients it now reaches</th></tr>${precedents().map(x => { const hit = PATIENTS.filter(q => precFor(q, 1).some(y => y.p.id === x.p.id));
+      return `<tr><td><b>${x.p.name}</b><div class="mut sm">${x.p.surgery}</div></td><td>${RISK[x.from]} → <b>${RISK[x.to]}</b></td><td><span class="tag ${x.by === "doctor" ? "t-doc" : "t-nur"}">${x.by}</span></td><td>${feats(x.p).map(k => `<span class="chip">${featName(k)}</span>`).join("") || '<span class="mut sm">none</span>'}</td>
+      <td>${LV.indexOf(x.to) <= LV.indexOf(x.from) ? '<span class="mut sm">Lowered: stored, but never suggested to other patients</span>' : hit.length ? hit.map(q => { const r = S.cases[q.id].risk, dis = (S.cases[q.id].dis || []).includes(x.p.id); return `<div class="sm"><a href="#/case/${q.id}/review">${q.name}</a> · ${r && r.prec === x.p.id ? '<b style="color:var(--gr)">accepted</b>' : dis ? "declined" : LV.indexOf(x.to) > LV.indexOf(risk(q.id)) ? '<b style="color:var(--am)">suggestion waiting</b>' : "already at that class or higher"}</div>`; }).join("") : '<span class="mut sm">No similar patient on this list</span>'}</td></tr>`; }).join("")}</table>`
+      : `<div class="empty">No precedents yet. Open a patient in your queue and raise the risk class to create one. Try Aisha Khan as nurse.</div>`}
+    <div class="mut sm" style="margin-top:8px">In this demo "similar" means sharing at least ${pct(SIM_MIN)} of chart flags and cardiac-index criteria. In production it is a search over the chart text. To withdraw a precedent, set that patient's risk back to the AI draft.</div></div>
+  <div class="panel"><h2>How this is used</h2><div>In this demo, risk corrections act at once as precedents (above); nothing else is retrained. In production, corrections are also collected in batches, tested against past cases, and reviewed before any AI step is updated; nothing changes on its own in the middle of a clinic day.</div></div>`;
+}
+
+// ---------- feedback memory: a human risk correction becomes a precedent for similar charts ----------
+// Demo similarity = share of chart flags and cardiac-index criteria two patients have in common. Production: text-embedding retrieval.
+const feats = p => [...p.flags.map(f => "f:" + f), ...Object.keys(p.rcri).filter(k => p.rcri[k]).map(k => "r:" + k)];
+const featName = k => k[0] === "f" ? RULES[k.slice(2)].short : RCRI[k.slice(2)].split(" (")[0];
+const SIM_MIN = 0.3, LV = "LMH";
+function simTo(p, q) { const a = feats(p), b = feats(q), sh = a.filter(x => b.includes(x)), u = new Set([...a, ...b]).size; return { sh, s: u ? sh.length / u : 0 }; }
+const precedents = () => PATIENTS.filter(p => S.cases[p.id].risk && !S.cases[p.id].risk.prec).map(p => ({ p, from: aiRisk(p).cls, to: S.cases[p.id].risk.to, by: S.cases[p.id].risk.by }));
+// Precedents only ever suggest raising the risk, never lowering it, and a person must accept the suggestion.
+const precFor = (q, all) => precedents().filter(x => x.p.id !== q.id && LV.indexOf(x.to) > LV.indexOf(x.from)).map(x => ({ ...x, ...simTo(x.p, q) }))
+  .filter(x => x.s >= SIM_MIN && (all || (LV.indexOf(x.to) > LV.indexOf(risk(q.id)) && !(S.cases[q.id].dis || []).includes(x.p.id)))).sort((a, b) => b.s - a.s);
+function precBox(q) {
+  const x = precFor(q)[0]; if (!x) return "";
+  return `<div class="prec"><b>Similar case corrected by a ${x.by}</b><div class="sm" style="margin:3px 0 6px">${x.p.name} was raised from ${RISK[x.from]} to <b>${RISK[x.to]}</b>. In common with this chart: ${x.sh.map(k => `<span class="chip hl" style="margin:0 3px 0 0">${featName(k)}</span>`).join("")} <span class="mut">(${pct(x.s)} similar)</span></div>
+    <div style="display:flex;gap:6px"><button class="btn ok" style="padding:4px 10px" data-a="precApply" data-v="${x.p.id}">Raise to ${RISK[x.to]}</button><button class="btn" style="padding:4px 10px" data-a="precSkip" data-v="${x.p.id}">Not the same</button></div></div>`;
+}
+
+// ---------- how it works: classifier (real Laya output, run once offline) and generator (design) ----------
+let how = null;
+const HAS_LAYA = typeof LAYA !== "undefined";
+const layaCls = id => { const pr = LAYA[id].risk.probs; return "LMH"[[0, 1, 2].reduce((b, i) => pr[i] > pr[b] ? i : b, 0)]; };   // most probable of the three levels
+const pct = x => Math.round(x * 100) + "%";
+function layaTrace(p) {
+  if (!HAS_LAYA) return `<div class="mut sm" style="margin-top:6px">The Laya model has not been run for this build. The risk class above comes from the rule.</div>`;
+  const L = LAYA[p.id], lc = layaCls(p.id), rc = aiRisk(p).cls;
+  return `<div class="sm mut" style="margin:6px 0">Real output of the open-weight Laya model on this chart (zero-shot, ${L.ms} ms on a laptop). It gives a probability for each risk level; it writes no text and gives no reasons.</div>
+    ${[2, 1, 0].map(i => `<div class="pb"><span>${RISK["LMH"[i]]} risk</span><div class="trk2"><i style="width:${L.risk.probs[i] * 100}%"></i></div><b>${pct(L.risk.probs[i])}</b></div>`).join("")}
+    <div class="sm" style="margin-top:8px"><b>Laya's class</b> (most probable level): <span class="pill r${lc}">${RISK[lc]}</span> · <b>rule says</b> <span class="pill r${rc}">${RISK[rc]}</span></div>
+    <div class="sm" style="margin-top:4px;color:${lc === rc ? "var(--gr)" : "var(--hu)"};font-weight:700">${lc === rc ? "Model and rule agree." : "Model and rule disagree: the rule decides in this demo, and in production a disagreement sends the case to a person."}</div>`;
+}
+const HOW = {
+  risk: () => {
+    const ex = P("okafor");
+    const tbl = HAS_LAYA ? `<table><tr><th>Patient</th><th>Surgery</th><th>Laya: Low / Medium / High</th><th>Laya class</th><th>Rule class (RCRI + flags)</th><th>Agree?</th></tr>
+      ${PATIENTS.map(p => { const lc = layaCls(p.id), rc = aiRisk(p).cls; return `<tr><td><b>${p.name}</b></td><td class="sm">${p.surgery}</td><td class="sm">${[0, 1, 2].map(i => pct(LAYA[p.id].risk.probs[i])).join(" / ")}</td><td><span class="pill r${lc}">${RISK[lc]}</span></td><td><span class="pill r${rc}">${RISK[rc]}</span></td><td style="font-weight:800;color:${lc === rc ? "var(--gr)" : "var(--hu)"}">${lc === rc ? "✓" : "✕ review"}</td></tr>`; }).join("")}</table>` : "";
+    const agree = HAS_LAYA ? PATIENTS.filter(p => layaCls(p.id) === aiRisk(p).cls).length : 0;
+    return `<h1>Risk classifier</h1><div class="sub">What it does: <b>risk prediction</b>. It reads the chart and says how likely the patient is Low, Medium or High risk; High goes to the doctor. The model is <b>Laya</b>, an open-weight decision model (Apache 2.0; a ModernBERT text encoder with a decision head, about 0.4 billion parameters). It does not generate text, and it runs on a laptop CPU, so patient data stays inside the hospital.</div>
+    <div class="cols3"><div class="box"><b>1 · Input: the chart (${ex.name})</b><pre>${esc(HAS_LAYA ? LAYA[ex.id].input : "")}</pre><div class="mut sm" style="margin-top:6px">The chart fields written out as plain text. In production this comes from the EHR.</div></div>
+      <div class="box"><b>2 · One question, three levels</b><div style="margin-bottom:6px"><b>${HAS_LAYA ? esc(LAYA_META.question) : "How much pre-operative risk?"}</b></div>${HAS_LAYA ? LAYA_META.rubric.map(r => `<div class="sm" style="margin-bottom:4px">• ${esc(r)}</div>`).join("") : ""}
+        <div class="mut sm" style="margin-top:6px">The wording of the three levels is in-context guidance taken from the surgeon's own description in our team meeting (heart disease plus a toe amputation is fine; heart disease plus a lung resection is not).</div></div>
+      <div class="box"><b>3 · Output: a probability per level (${ex.name})</b>${layaTrace(ex)}</div></div>
+    ${HAS_LAYA ? `<h3>All ${PATIENTS.length} demo patients: model next to the transparent rule</h3>${tbl}
+    <div class="real"><b>What is real today:</b> these numbers are actual model output, run once on ${LAYA_META.ran} with ${LAYA_META.mode}, then stored so the demo works offline. The model's class agrees with the rule for <b>${agree} of ${PATIENTS.length}</b> patients. The model was not trained on medical data, so the rule (Revised Cardiac Risk Index plus chart flags) still decides in this demo, and any disagreement goes to a person.</div>` : `<div class="real later">The model has not been run for this build; the risk class comes from the rule.</div>`}
+    <h3>How it gets better</h3>
+    <div class="road" style="grid-template-columns:repeat(4,1fr)"><div class="box now"><b>Today (demo)</b>Zero-shot Laya with in-context guidance, checked against the Revised Cardiac Risk Index. Disagreement or low confidence sends the case to a person.</div>
+      <div class="box now"><b>Right away: feedback memory</b>Each risk correction by a doctor or nurse is stored as a precedent. A similar chart gets the same suggestion at once, with the precedent shown. Works in this demo: see the Feedback log.</div>
+      <div class="box"><b>Next: fine-tune on ACS NSQIP</b>The national surgical quality database: structured chart fields and 30-day complications for major adult non-cardiac surgery. Teaches the model complication risk. We will compare it with a gradient-boosted tree model on the same data. Needs a data agreement through a participating hospital.</div>
+      <div class="box"><b>Then: calibrate on our Feedback log</b>NSQIP predicts complications, not "which patient needs a doctor before the call". That triage line is set and validated separately, from the cases doctors and nurses re-classify or escalate in this app.</div></div>`;
+  },
+  gen: () => {
+    const p = P("hale"), R = RULES.anticoag, out = { section: SECTIONS.find(x => x.id === R.sec).name, item: R.text(p), why: R.why(p), chart_facts: R.ev(p).filter(Boolean), source: SRC[R.src].label, quote: "(exact sentence copied from the retrieved passage)" };
+    return `<h1>Checklist generator</h1><div class="sub">What it is: an <b>open-weight language model</b> (a general model such as Qwen, or a medical model such as MedGemma) that runs inside the hospital. It never writes a checklist from memory: it starts from the clinic's standard checklist and may only add items it can tie to a chart fact and a guideline passage.</div>
+    <div class="cols3"><div class="box"><b>1 · What goes into the prompt</b>
+        <div style="margin-bottom:5px">• <b>The chart</b> and the <b>risk level</b> from the classifier</div>
+        <div style="margin-bottom:5px">• <b>The clinic's standard checklist</b> (${STANDARD.length} items in ${SECTIONS.length - 1} sections) as the template to extend</div>
+        <div style="margin-bottom:5px">• <b>Retrieved guideline passages</b> for this patient's drugs and conditions:</div>
+        ${Object.values(SRC).filter(x => x.url).map(x => `<div class="sm" style="margin:0 0 3px 12px">– <a href="${x.url}" target="_blank" rel="noopener">${x.label}</a></div>`).join("")}
+        <div style="margin-top:5px">• <b>Worked examples</b>: items a doctor or nurse approved or rewrote before (from the Feedback log)</div></div>
+      <div class="box"><b>2 · Output: a fixed format, one entry per added item</b><pre>${esc(JSON.stringify(out, null, 1))}</pre><div class="mut sm" style="margin-top:6px">Example for ${p.name}. The fields are the ones each purple card in the app shows.</div></div>
+      <div class="box"><b>3 · Automatic checks before a person sees it</b>
+        <div style="margin-bottom:5px">✓ Every chart fact must be found in the chart</div><div style="margin-bottom:5px">✓ The quote must appear word for word in the retrieved passage</div><div style="margin-bottom:5px">✓ The item must belong to a section of the standard checklist</div>
+        <div style="margin-bottom:5px">✕ An item that fails a check is dropped, or shown in red for the reviewer</div>
+        <div style="margin-top:8px"><b>4 · Human review</b></div><div>The doctor (High risk) or nurse approves, edits or rejects each item. Every change is stored as "AI draft vs human final".</div></div></div>
+    <div class="real later"><b>What is real today:</b> the language model is <b>not run</b> in this demo. The added items are produced by fixed rules written from the guidelines listed above, so the demo is repeatable and works offline. The sources and chart facts on each card are real links and real chart fields; the quote check and the guideline library are the next build step.</div>
+    <h3>How it gets better</h3>
+    <div class="road"><div class="box now"><b>Today (demo)</b>Fixed rules stand in for the model. Every item shows its reason, chart facts and source, and is reviewed by a person.</div>
+      <div class="box"><b>Next: model + guideline library</b>Run the open-weight model with retrieval over the guideline passages and the clinic's own protocol; turn on the automatic checks.</div>
+      <div class="box"><b>Then: learn from edits</b>Approved and rewritten items become the worked examples in the prompt, so drafts move toward how this clinic's doctors write them. Changes are tested on past cases before release.</div></div>`;
+  },
+};
+
+// ---------- live flow: every patient as a dot on the workflow ----------
+const FLOW = {
+  ours: { nodes: [
+    { k: "sched", x: 6, y: 300, t: "Schedule + EHR", s: "upcoming surgeries", c: "da" },
+    { k: "risk", x: 19, y: 300, t: "Risk classifier", s: "Laya + cardiac index", c: "ai" },
+    { k: "gen", x: 33, y: 300, t: "Checklist generator", s: "LLM + guidelines", c: "ai" },
+    { k: "doc", x: 49, y: 130, t: "Doctor review", s: "High-risk only", c: "doc", up: 1, st: ["doctor_review"] },
+    { k: "nur", x: 49, y: 300, t: "Nurse review", s: "approve, edit, reject", c: "nur", st: ["nurse_review"] },
+    { k: "call", x: 64, y: 300, t: "Nurse calls patient", s: "human voice", c: "nur", st: ["ready_to_call"] },
+    { k: "gng", x: 78, y: 300, t: "Go / no-go check", s: "drafts decision + note", c: "ai" },
+    { k: "sign", x: 92, y: 300, t: "Nurse sign-off", s: "confirm or override", c: "nur", st: ["called"] },
+    { k: "go", x: 92, y: 130, t: "Go", s: "surgery as planned", c: "go", up: 1, st: ["go"] },
+    { k: "nogo", x: 71, y: 130, t: "No-go", s: "back to the doctor", c: "no", up: 1, st: ["no_go"] }],
+    arrows: [["sched", "risk"], ["risk", "gen"], ["gen", "nur", "M / L"], ["gen", "doc", "High", "hu"], ["doc", "nur", "notes", "hu", 0, -12], ["nur", "doc", "escalate", "hu", 1, 12],
+      ["nur", "call"], ["call", "gng"], ["gng", "sign"], ["sign", "go", "", "gr"], ["sign", "nogo", "", "hu"], ["nogo", "doc", "", "hu"]] },
+  base: { nodes: [
+    { k: "sched", x: 6, y: 300, t: "Schedule + EHR", s: "upcoming surgeries", c: "da" },
+    { k: "prep", x: 30, y: 300, w: 250, t: "Nurse prepares every call by hand", s: "reads each chart, about 4 hours for this list; one queue", c: "nur", st: ["doctor_review", "nurse_review"] },
+    { k: "doc", x: 49, y: 130, w: 190, t: "Doctor", s: "only if the nurse spots a problem", c: "doc dash", up: 1 },
+    { k: "call", x: 58, y: 300, t: "Nurse calls patient", s: "standard checklist", c: "nur", st: ["ready_to_call"] },
+    { k: "sign", x: 82, y: 300, w: 210, t: "Nurse writes the note and decides", s: "no second check", c: "nur", st: ["called"] },
+    { k: "go", x: 92, y: 130, t: "Go", s: "surgery as planned", c: "go", up: 1, st: ["go"] },
+    { k: "nogo", x: 71, y: 130, t: "Problem found", s: "nurse phones the doctor", c: "no", up: 1, st: ["no_go"] }],
+    arrows: [["sched", "prep"], ["prep", "call"], ["call", "sign"], ["prep", "doc", "if she notices", "hu", 1], ["sign", "go", "", "gr"], ["sign", "nogo", "", "hu"], ["nogo", "doc", "", "hu", 1]] },
+};
+// The live flow is a simulation: every patient starts at the schedule and moves through the steps.
+// Times are the team's estimates, not measurements. KMS = real milliseconds per simulated minute.
+let sim = null, flowTimer = null, simRes = {};
+// Chart prep by hand: about 4 hours for this list (our clinician's figure for a nurse's morning). With the co-pilot: 5 min review per patient.
+const KMS = 80, SIMT = { hand: 240 / PATIENTS.length, review: 5, doctor: 5 }, DAY0 = 8 * 60;
+const clk = m => { const t = Math.round(DAY0 + m), h = Math.floor(t / 60) % 24; return ((h + 11) % 12 + 1) + ":" + String(t % 60).padStart(2, "0") + (h < 12 ? " AM" : " PM"); };
+const hm = m => m < 60 ? Math.floor(m) + " min" : Math.floor(m / 60) + " h " + String(Math.floor(m % 60)).padStart(2, "0") + " min";
+function simInfo(p) { const iss = script(p).filter(l => l.issue), std = iss.filter(l => /^s\d/.test(l.item));
+  return { any: iss.length > 0, ours: iss.some(l => l.issue.level === "block") ? "nogo" : "go", base: std.some(l => l.issue.level === "block") ? "nogo" : "go", baseMiss: iss.length > 0 && !std.length, note: iss.map(l => l.issue.note).join(" ") }; }
+const simNew = () => ({ pos: Object.fromEntries(PATIENTS.map(p => [p.id, "sched"])), col: {}, mark: {}, act: {}, ev: [], nurse: [], doctor: [], prepared: 0, surfaced: 0, start: 0, el: 0, running: false, done: false });
+function simBuild(ours) {
+  const s = simNew(), ev = (at, fn, fast) => s.ev.push({ at, fn, fast }), ids = PATIENTS.map(p => p.id), K = KMS, cls = id => aiRisk(P(id)).cls;
+  const finish = (id, t) => { const inf = simInfo(P(id)), out = ours ? inf.ours : inf.base;
+    const end = () => { s.pos[id] = out; if (inf.any) { if (ours || !inf.baseMiss) { s.surfaced++; s.mark[id] = "hit"; } else s.mark[id] = "miss"; } };
+    ev(t, () => { s.pos[id] = "call"; delete s.act[id]; s.prepared++; });
+    if (ours) { ev(t + 800, () => { s.pos[id] = "gng"; }); ev(t + 1050, () => { s.pos[id] = "sign"; }, 1); ev(t + 1500, end); }   // AI check: passes through quickly
+    else { ev(t + 800, () => { s.pos[id] = "sign"; }); ev(t + 2000, end); } };                                                              // nurse writes the note by hand
+  if (ours) {
+    ids.forEach((id, i) => { ev(150 + 60 * i, () => { s.pos[id] = "risk"; s.col[id] = cls(id); }, 1); ev(480 + 60 * i, () => { s.pos[id] = "gen"; }, 1); ev(810 + 60 * i, () => { s.pos[id] = cls(id) === "H" ? "doc" : "nur"; }, 1); });
+    const t0 = 1800, avail = {}; let td = t0;
+    ids.filter(id => cls(id) === "H").forEach(id => { const a = td, b = td + SIMT.doctor * K; s.doctor.push([a, b]); ev(a, () => { s.act[id] = 1; }); ev(b, () => { s.pos[id] = "nur"; delete s.act[id]; }); avail[id] = b + 250; td = b; });
+    ids.filter(id => cls(id) !== "H").forEach(id => { avail[id] = t0; });
+    let tn = t0, left = [...ids];
+    while (left.length) { const id = left.find(x => avail[x] <= tn); if (!id) { tn = Math.min(...left.map(x => avail[x])); continue; }
+      left = left.filter(x => x !== id); const a = tn, b = tn + SIMT.review * K; s.nurse.push([a, b]); ev(a, () => { s.act[id] = 1; }); finish(id, b); tn = b; }
+  } else {
+    ids.forEach((id, i) => ev(150 + 50 * i, () => { s.pos[id] = "prep"; }));
+    let tn = 1100; ids.forEach(id => { const a = tn, b = tn + SIMT.hand * K; s.nurse.push([a, b]); ev(a, () => { s.act[id] = 1; }); finish(id, b); tn = b; });
+  }
+  s.ev.sort((a, b) => a.at - b.at); return s;
+}
+const simMin = (list, el) => list.reduce((n, [a, b]) => n + Math.max(0, Math.min(el, b) - a), 0) / KMS;
+function simHud() { const c = $("#simClock"); if (!c) return; const st = sim || simNew(), ours = S.flow.ours, total = PATIENTS.filter(p => simInfo(p).any).length;
+  const m = simMin(st.nurse, st.el); c.textContent = hm(m);
+  $("#simSub").innerHTML = `${st.prepared} of ${PATIENTS.length} patients ready for their call${ours ? ` · doctor ${Math.round(simMin(st.doctor, st.el))} min` : ""}<br>Problems surfaced before surgery: <b>${st.surfaced} of ${total}</b>`; }
+function simTick() { if (!sim || !sim.running) return; sim.el = Date.now() - sim.start; let moved = false, fast = true;
+  while (sim.ev.length && sim.ev[0].at <= sim.el) { const e = sim.ev.shift(); e.fn(); moved = true; fast = fast && !!e.fast; }
+  if (moved) flowLayout(fast); simHud();
+  if (!sim.ev.length) { sim.running = false; sim.done = true; clearInterval(flowTimer); flowTimer = null;
+    simRes[S.flow.ours ? "ours" : "base"] = { m: simMin(sim.nurse, sim.el), n: sim.surfaced }; render(); } }
+function viewFlow() {
+  const ours = S.flow.ours, F = FLOW[ours ? "ours" : "base"], nAi = Object.values(S.cases).reduce((n, c) => n + c.addenda.filter(a => !a.custom).length, 0), nH = PATIENTS.filter(p => aiRisk(p).cls === "H").length, total = PATIENTS.filter(p => simInfo(p).any).length;
+  const cmp = ours ? [["Who the doctor sees", `${nH} High-risk patients, before the call`], ["Questions on the call", `Standard checklist + ${nAi} patient-specific questions`], ["Nurse prep before each call", `Reviews an AI draft with its sources: target about 5 min per patient, ${PATIENTS.length * 5} min for this list (team estimate, not measured)`], ["After the call", "AI drafts the go / no-go and the note; the nurse signs"]]
+    : [["Who the doctor sees", "Only the cases a nurse happens to flag"], ["Questions on the call", `Standard checklist only; ${nAi} patient-specific questions are not prompted`], ["Nurse prep before each call", `Reads each chart and works out the risk herself: about ${Math.round(SIMT.hand)} min per patient, ${hm(SIMT.hand * PATIENTS.length)} for this list (our clinician's figure)`], ["After the call", "The nurse writes the note and decides alone"]];
+  const last = k => simRes[k] ? `${hm(simRes[k].m)}, ${simRes[k].n} of ${total} problems surfaced` : "not run yet";
+  return `<div style="display:flex;align-items:center;gap:16px;margin-bottom:4px"><h1 style="margin:0">Live flow</h1>
+    <button class="sw ${ours ? "on" : ""}" data-a="flowMode"><i></i>${ours ? "With PreOp Co-pilot" : "Without it (how it works today)"}</button><span class="sp"></span>
+    <button class="btn pri" data-a="flowPlay">${sim && sim.running ? "↺ Restart" : sim && sim.done ? "↺ Run again" : "▶ Run the day"}</button></div>
+  <div class="sub">Simulation: all ${PATIENTS.length} patients start at the schedule. Automated steps take seconds, so dots pass through them quickly; a person's step takes as long as the team estimates. Click a dot to open the chart.</div>
+  <div class="flow" id="flow"><svg id="flowSvg"></svg>
+    <div class="hud"><small>Nurse chart prep for the list (simulated)</small><b id="simClock">0 min</b><span id="simSub"></span></div>
+    ${F.nodes.map(n => `<div class="fn ${n.c}${ours && HOW[n.k] ? " clk" : ""}" ${ours && HOW[n.k] ? `data-a="how" data-v="${n.k}"` : ""} data-k="${n.k}" style="left:${n.x}%;top:${n.y}px;width:${n.w || 140}px">${n.t}<small>${n.s}</small></div>`).join("")}
+    ${PATIENTS.map(p => `<button class="dot U" data-a="open" data-id="${p.id}">${p.name.split(" ").map(x => x[0]).join("")}</button>`).join("")}</div>
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px;font-size:13px;flex-wrap:wrap" class="mut">
+    ${ours ? '<span><span class="pill rH">High</span> <span class="pill rM">Medium</span> <span class="pill rL">Low</span> risk, known once the classifier has run</span>' : '<span><span class="pill st">grey</span> = risk not known; every patient waits in the same line</span>'}
+    <span><b style="color:var(--gr)">green ring</b> = problem surfaced on the call</span><span><b style="color:var(--hu)">red ring</b> = problem the standard checklist did not prompt</span>
+    <span class="sp"></span><span>Last run with: <b>${last("ours")}</b> · without: <b>${last("base")}</b></span></div>
+  <div class="cmp ${ours ? "ours" : "plain"}">${cmp.map(c => `<div class="tile"><b>${c[0]}</b><div>${c[1]}</div></div>`).join("")}</div>
+  <div class="mut sm" style="margin-top:10px">Simulation assumptions: chart prep by hand takes about ${Math.round(SIMT.hand)} min per patient, ${hm(SIMT.hand * PATIENTS.length)} for this list (our clinician's figure for a nurse's morning, not a measurement); review of an AI draft 5 min per patient (team estimate, not measured); doctor review of a High-risk case 5 min (our assumption). The calls take the same time either way and are not counted. A red ring means the scripted patient had a problem that only a patient-specific question would raise; a real nurse might still ask.</div>
+  ${timePanel()}`;
+}
+function timePanel() {
+  const done = PATIENTS.filter(p => S.cases[p.id].t.done.nurse && S.cases[p.id].t.nurse >= 1).map(p => ({ p, s: S.cases[p.id].t.nurse + S.cases[p.id].t.doctor })), med = done.length ? median(done.map(d => d.s)) : 0, HM = Math.round(SIMT.hand), w = m => Math.min(100, m / HM * 100);
+  const row = (lab, inner, val) => `<div class="bar"><span>${lab}</span><div class="trk">${inner}</div><b>${val}</b></div>`;
+  return `<div class="panel" style="margin-top:14px"><h2>Chart prep time per patient</h2>
+    ${row("By hand today <span class='mut sm'>(clinician's figure)</span>", `<i style="width:100%;background:#9AA1AD"></i>`, `about ${HM} min`)}
+    ${row("With Co-pilot, target <span class='mut sm'>(team estimate)</span>", `<i style="width:${w(5)}%;background:#B9A9F2"></i>`, "about 5 min")}
+    ${row("With Co-pilot, <b>timed in this demo</b>", done.length ? `<i style="width:${Math.max(1.5, w(med / 60))}%;background:var(--gr)"></i>` : "", done.length ? `${fmt(med)} <span class="mut sm" style="font-weight:500">median, ${done.length} patient${done.length > 1 ? "s" : ""}</span>` : '<span class="mut" style="font-weight:500">not timed yet</span>')}
+    ${done.length ? `<div style="margin-top:4px">${done.map(d => `<span class="chip">${d.p.name} ${fmt(d.s)}</span>`).join("")}</div>` : `<div class="mut sm">Open a patient, review the checklist and approve it. The stopwatch runs while the chart is open and the result appears here.</div>`}
+    <div class="mut sm" style="margin-top:6px">The stopwatch counts doctor plus nurse review time for each patient. Patients moved by "Run the day" are not timed. This is a demo on synthetic charts, not a study, and the saving only holds if the reviewer can trust the draft without redoing the chart review.</div></div>`;
+}
+function flowGeo() { const W = $("#flow").clientWidth, F = FLOW[S.flow.ours ? "ours" : "base"]; return { F, N: Object.fromEntries(F.nodes.map(n => [n.k, { ...n, px: n.x / 100 * W, hw: (n.w || 140) / 2 + 6, hh: 35 }])) }; }
+function flowDraw() {
+  if (!$("#flow")) return; const { F, N } = flowGeo(), col = { hu: "#D9482B", gr: "#1E8E5A" };
+  const clip = (a, b) => { const dx = b.px - a.px, dy = b.y - a.y, t = Math.min(dx ? a.hw / Math.abs(dx) : 9, dy ? a.hh / Math.abs(dy) : 9); return [a.px + dx * t, a.y + dy * t]; };
+  $("#flowSvg").innerHTML = `<defs>${["da", "hu", "gr"].map(k => `<marker id="fm${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${col[k] || "#5B6472"}"/></marker>`).join("")}</defs>` +
+    F.arrows.map(([f, t, lab, c, dash, off]) => { const a = N[f], b = N[t], o = off || 0, [x1, y1] = clip(a, b), [x2, y2] = clip(b, a), k = c || "da";
+      return `<path d="M${x1 + o} ${y1}L${x2 + o} ${y2}" stroke="${col[k] || "#5B6472"}" stroke-width="2" fill="none" ${dash ? 'stroke-dasharray="6 5"' : ""} marker-end="url(#fm${k})"/>` +
+        (lab ? `<text x="${(x1 + x2) / 2 + o + (Math.abs(x2 - x1) < 20 ? (o < 0 ? -8 : 8) : 0)}" y="${(y1 + y2) / 2 - (Math.abs(x2 - x1) < 20 ? 0 : 8)}" font-size="12" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke" fill="${col[k] || "#5B6472"}" text-anchor="${Math.abs(x2 - x1) < 20 ? (o < 0 ? "end" : "start") : "middle"}">${lab}</text>` : ""); }).join("");
+  flowLayout(true, true); simHud();
+}
+function flowLayout(fast, jump) {
+  if (!$("#flow")) return; const { F, N } = flowGeo(), st = sim || simNew(), ours = S.flow.ours, at = {};
+  F.nodes.forEach(n => { const ids = PATIENTS.map(p => p.id).filter(id => st.pos[id] === n.k), per = (n.w || 140) > 200 ? 5 : 4;
+    ids.forEach((id, i) => { const row = Math.floor(i / per), inRow = Math.min(per, ids.length - row * per), c = i % per; at[id] = { x: N[n.k].px + (c - (inRow - 1) / 2) * 34 - 15, y: n.up ? n.y - 72 - row * 34 : n.y + 42 + row * 34 }; }); });
+  document.querySelectorAll("#flow .dot").forEach(el => { const id = el.dataset.id, p = P(id), a = at[id]; if (!a) return;
+    el.style.transitionDuration = jump ? "0s" : fast ? ".22s" : ".65s"; el.style.left = a.x + "px"; el.style.top = a.y + "px";
+    el.className = "dot " + (ours ? st.col[id] || "U" : "U") + (st.act[id] ? " act" : "") + (st.mark[id] ? " " + st.mark[id] : "");
+    el.title = `${p.name} · ${p.surgery}` + (st.mark[id] ? (st.mark[id] === "hit" ? " · surfaced: " : " · not prompted by the standard checklist: ") + simInfo(p).note : ""); });
+}
+function autoStep() {
+  const pick = st => PATIENTS.map(p => p.id).find(id => S.cases[id].status === st), all = (id, by) => S.cases[id].addenda.forEach(a => { if (a.status === "pending") { a.status = "approved"; a.by = by; log("F3", id, "approved an AI checklist item", a.ai, "kept as written", "Protocol generator", by); } });
+  let id;
+  if ((id = pick("doctor_review"))) { all(id, "doctor"); S.cases[id].status = "nurse_review"; log("F1", id, "reviewed the High-risk case", "Risk: " + RISK[aiRisk(P(id)).cls], "Risk: " + RISK[risk(id)], "Risk classifier", "doctor"); }
+  else if ((id = pick("nurse_review"))) { all(id, "nurse"); S.cases[id].status = "ready_to_call"; }
+  else if ((id = pick("ready_to_call"))) { S.cases[id].shown = 999; S.cases[id].status = "called"; }
+  else if ((id = pick("called"))) { const g = gng(id), t = v => v === "go" ? "GO" : "NO-GO"; S.cases[id].sign = { final: g.verdict, how: "confirmed", by: "nurse" }; S.cases[id].status = g.verdict; log("F4", id, "confirmed the go / no-go draft", t(g.verdict), t(g.verdict), "Go / no-go check", "nurse"); }
+  else return false;
+  return true;
+}
+addEventListener("resize", () => { if (route().page === "flow") flowDraw(); });
+
+function render() {
+  flushTick();
+  const r = route(), nav = (k, t) => `<button class="${r.page === k ? "on" : ""}" data-a="nav" data-v="${k}">${t}</button>`;
+  if (r.page === "case" && P(r.id) && !S.open.includes(r.id)) S.open.push(r.id);
+  const ptabs = S.open.map(id => `<button class="ptab ${r.page === "case" && r.id === id ? "on" : ""}" data-a="open" data-id="${id}">${P(id).name}<span class="x" data-a="close" data-id="${id}">×</span></button>`).join("");
+  $("#app").innerHTML = `<div class="top"><div class="brand">PreOp <span>Co-pilot</span></div><div class="nav">${nav("list", "Worklist")}${ptabs}${nav("log", `Feedback log${S.log.length ? ` (${S.log.length})` : ""}`)}</div><div class="sp"></div>
+    <span class="mut sm">Viewing as</span><div class="role"><button class="${S.role === "nurse" ? "on" : ""}" data-a="role" data-v="nurse">Nurse</button><button class="${S.role === "doctor" ? "on" : ""}" data-a="role" data-v="doctor">Doctor</button></div>
+    <button class="ghost ${r.page === "flow" ? "on" : ""}" data-a="nav" data-v="flow">◉ Live flow</button><button class="ghost" data-a="reset">Reset demo</button></div>
+  <div class="wrap">${r.page === "case" && P(r.id) ? viewCase(r.id, r.step) : r.page === "log" ? viewLog() : r.page === "flow" ? viewFlow() : viewList()}
+  <div class="note">Hackathon demo · all patients are synthetic · clinical wording is a draft and has not been reviewed by a clinician · AI drafts are precomputed</div></div>${how && HOW[how] ? `<div class="ov" data-a="howClose"><div class="modal" data-a="noop">${HOW[how]()}<div style="margin-top:16px;text-align:right"><button class="btn pri" data-a="howClose">Close</button></div></div></div>` : ""}`;
+  if (r.page === "flow") flowDraw(); else if (sim) { sim = null; clearInterval(flowTimer); flowTimer = null; }
+  if (r.page === "case" && P(r.id)) { const st = S.cases[r.id].status, turn = st === "doctor_review" ? "doctor" : st === "nurse_review" ? "nurse" : null; if (turn === S.role) tick = { id: r.id, role: turn, start: Date.now() }; }
+  save();
+}
+
+// ---------- actions ----------
+let timer = null;
+function stopTimer() { clearInterval(timer); timer = null; clearInterval(flowTimer); flowTimer = null; Object.values(S.cases).forEach(c => c.playing = false); }
+const A = {
+  precApply: d => { const id = route().id, c = S.cases[id], x = precFor(P(id)).find(y => y.p.id === d.v); if (!x) return; const from = risk(id); c.risk = { to: x.to, by: S.role, prec: x.p.id };
+    if (x.to === "H" && ["nurse_review", "ready_to_call"].includes(c.status)) c.status = "doctor_review";
+    log(S.role === "doctor" ? "F1" : "F2", id, "raised the risk, following the similar case " + x.p.name, "Risk: " + RISK[aiRisk(P(id)).cls], "Risk: " + RISK[x.to] + " (was " + RISK[from] + ")", "Risk classifier"); },
+  precSkip: d => { const id = route().id, c = S.cases[id]; c.dis = [...(c.dis || []), d.v]; log(S.role === "doctor" ? "F1" : "F2", id, "said the similar case " + P(d.v).name + " does not apply", "Suggested: raise risk", "Risk kept: " + RISK[risk(id)], "Risk classifier"); },
+  how: d => { how = d.v; }, howClose: () => { how = null; }, noop: () => "skip",
+  nav: d => { stopTimer(); go("/" + d.v); },
+  open: d => { const s = S.cases[d.id].status; go(`/case/${d.id}/${s === "ready_to_call" ? "call" : ["called", "go", "no_go"].includes(s) ? "gng" : "review"}`); },
+  flowMode: () => { stopTimer(); sim = null; S.flow.ours = !S.flow.ours; },
+  flowPlay: () => { stopTimer(); sim = simBuild(S.flow.ours); sim.start = Date.now(); sim.running = true; flowTimer = setInterval(simTick, 40); },
+  close: d => { S.open = S.open.filter(x => x !== d.id); const r = route(); if (r.page === "case" && r.id === d.id) go("/list"); },
+  step: d => { stopTimer(); go(`/case/${route().id}/${d.v}`); },
+  role: d => { S.role = d.v; S.filter = "mine"; },
+  filter: d => { S.filter = d.v; },
+  reset: () => { const f = route().page === "flow"; stopTimer(); tick = null; sim = null; simRes = {}; reset(); if (!f) go("/list"); },
+  view: d => { S.cases[route().id].view = d.v; },
+  add: d => { const id = route().id, a = S.cases[id].addenda.find(x => x.id === d.k); a.status = d.v; a.by = S.role; a.text = a.ai; log("F3", id, `${d.v} an AI checklist item`, a.ai, d.v === "approved" ? "kept as written" : "removed", "Protocol generator"); },
+  edit: d => { S.cases[route().id].edit = d.k; },
+  cancelEdit: () => { S.cases[route().id].edit = null; },
+  saveEdit: d => { const id = route().id, c = S.cases[id], a = c.addenda.find(x => x.id === d.k), v = $("#ed").value.trim(); c.edit = null; if (!v || v === a.ai) return; a.text = v; a.status = "edited"; a.by = S.role; log("F3", id, "edited an AI checklist item", a.ai, v, "Protocol generator"); },
+  addCustom: () => { const id = route().id, v = $("#newItem").value.trim(); if (!v) return; S.cases[id].addenda.push({ id: "c" + Date.now(), custom: 1, text: v, status: "approved", by: S.role }); log("F3", id, "added an item the AI did not suggest", "(nothing)", v, "Protocol generator"); },
+  del: d => { const c = S.cases[route().id]; c.addenda = c.addenda.filter(a => a.id !== d.k); },
+  approveAll: () => { const id = route().id; S.cases[id].addenda.filter(a => a.status === "pending").forEach(a => { a.status = "approved"; a.by = S.role; log("F3", id, "approved an AI checklist item", a.ai, "kept as written", "Protocol generator"); }); },
+  sendNurse: () => { const id = route().id, c = S.cases[id]; c.status = "nurse_review"; c.t.done.doctor = 1; log("F1", id, "reviewed the High-risk case" + (c.note ? " and left a note" : ""), "Risk: " + RISK[aiRisk(P(id)).cls], "Risk: " + RISK[risk(id)] + (c.note ? " · Note: " + c.note : ""), "Risk classifier"); },
+  approveSheet: () => { const id = route().id; S.cases[id].status = "ready_to_call"; S.cases[id].t.done.nurse = 1; },
+  escalate: () => { const id = route().id, c = S.cases[id], from = risk(id); c.risk = { to: "H", by: "nurse" }; c.status = "doctor_review"; log("F2", id, "escalated the case to the doctor", "Risk: " + RISK[aiRisk(P(id)).cls], "Risk: High (was " + RISK[from] + ")", "Risk classifier"); },
+  play: () => { const id = route().id, c = S.cases[id]; if (c.playing) return stopTimer(); c.playing = true; const n = script(P(id)).length; timer = setInterval(() => { c.shown++; if (c.shown >= n) stopTimer(); render(); scrollTo(0, document.body.scrollHeight); }, 1300); },
+  skip: () => { stopTimer(); S.cases[route().id].shown = 999; },
+  endCall: () => { const id = route().id; S.cases[id].status = "called"; go(`/case/${id}/gng`); },
+  sign: d => { const id = route().id, c = S.cases[id], g = gng(id), other = g.verdict === "go" ? "no_go" : "go", why = ($("#reason")?.value || "").trim(), t = v => v === "go" ? "GO" : "NO-GO";
+    if (d.v === "overridden" && !why) { $("#reason").focus(); $("#reason").style.borderColor = "var(--hu)"; return "skip"; }
+    if (d.v === "escalated") { c.sign = { final: "no_go", how: "escalated", by: "nurse" }; c.status = "no_go"; log("F2", id, "escalated to the doctor after the call", t(g.verdict), "sent to doctor" + (why ? ": " + why : ""), "Go / no-go check"); return; }
+    const final = d.v === "confirmed" ? g.verdict : other; c.sign = { final, how: d.v, by: "nurse", reason: why }; c.status = final;
+    log("F4", id, d.v === "confirmed" ? "confirmed the go / no-go draft" : "overrode the go / no-go draft", t(g.verdict), t(final) + (why ? ": " + why : ""), "Go / no-go check"); },
+};
+document.addEventListener("click", e => { const el = e.target.closest("[data-a]"); if (!el) return; const h = location.hash, r = A[el.dataset.a](el.dataset); if (r !== "skip" && location.hash === h) render(); });
+document.addEventListener("change", e => { const k = e.target.dataset.c; if (!k) return; const id = route().id, c = S.cases[id];
+  if (k === "note") { c.note = e.target.value.trim(); save(); }
+  if (k === "risk") { const to = e.target.value, from = risk(id), ai = aiRisk(P(id)).cls; c.risk = to === ai ? null : { to, by: S.role };
+    if (S.role === "nurse" && to === "H" && c.status === "nurse_review") c.status = "doctor_review";
+    log(S.role === "doctor" ? "F1" : "F2", id, "changed the risk class", "Risk: " + RISK[ai], "Risk: " + RISK[to] + " (was " + RISK[from] + ")", "Risk classifier"); render(); } });
+
+// ---------- boot (optional ?t=hale:doc,hale:nurse,hale:call,hale:sign runs steps on a fresh state, for testing) ----------
+load();
+const T = new URLSearchParams(location.search).get("t");
+if (T) { reset(); const all = id => S.cases[id].addenda.forEach(a => { if (a.status === "pending") { a.status = "approved"; a.by = S.role; } });
+  T.split(",").forEach(x => { const [id, k] = x.split(":"), c = S.cases[id];
+    if (k === "doc") { S.role = "doctor"; all(id); c.note = "If he has not stopped the apixaban, do not reschedule yourself; call me."; c.status = "nurse_review"; }
+    if (k === "nurse") { S.role = "nurse"; all(id); c.status = "ready_to_call"; }
+    if (k === "call") { S.role = "nurse"; c.shown = 999; c.status = "called"; }
+    if (k === "sign") { const g = gng(id); c.sign = { final: g.verdict, how: "confirmed", by: "nurse" }; c.status = g.verdict; log("F4", id, "nurse confirmed the go / no-go draft", g.verdict, g.verdict, "Go / no-go check"); }
+    if (k === "how") how = id; if (/^raise[MH]$/.test(k)) c.risk = { to: k.slice(5), by: S.role }; if (k === "asdoc") S.role = "doctor"; if (k === "base") S.flow.ours = false; if (k === "auto") { let n = +id; while (n-- > 0) autoStep(); } }); }
+render();
+</script>
+</body>
+</html>
